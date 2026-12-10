@@ -426,3 +426,14 @@
     name: "{{ item.1 }}"
   loop: "{{ nodes | subelements('svcs', { 'skip_missing': true })}}"
   when: item.0.role == "system"
+
+
+- name: Stop shorewall service in autoinst phase
+  become: true
+  become_user: root
+  ansible.builtin.systemd:
+    state: stopped
+    daemon_reload: true
+    enabled: true
+    name: shorewall
+  when: MGAAUTOINS is defined
