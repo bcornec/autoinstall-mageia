@@ -17,7 +17,7 @@ account sufficient   pam_succeed_if.so quiet user ingroup {{ ldap_group }}
 account required    pam_deny.so
 
 
-password    required    pam_cracklib.so retry=3 minlen=8 dcredit=-1 ucredit=-1 ocredit=-1 lcredit=-1 dcredit=0  ucredit=0 ucredit=0
+#password    required    pam_cracklib.so retry=3 minlen=8 dcredit=-1 ucredit=-1 ocredit=-1 lcredit=-1 dcredit=0  ucredit=0 ucredit=0
 # TODO check this part too
 password    sufficient  pam_tcb.so use_authtok shadow write_to=shadow fork nullok prefix=$2a$ count=8 abort=ignore
 password    sufficient  pam_ldap.so use_authtok
