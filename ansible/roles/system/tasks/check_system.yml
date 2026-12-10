@@ -375,6 +375,8 @@
 
 # NTP
 - name: Ensure /etc/ntp directory exists
+  become: true
+  become_user: root
   file: 
     path: /etc/ntp
     recurse: no
@@ -384,6 +386,8 @@
     mode: 0755
 
 - name: Check that ntp is configured
+  become: true
+  become_user: root
   template: src={{item.src }} dest={{ item.dest }} owner=root group=root mode=0640 backup=yes
   with_items:
     - { src: '{{ MGAANSIBLEDIR }}/templates/etc/ntp.conf.j2', dest: '/etc/ntp.conf' }
@@ -392,6 +396,8 @@
     - restart ntpd
 
 - name: Remove pool if needed
+  become: true
+  become_user: root
   lineinfile: path=/etc/ntp.d/use-pool line="pool pool.ntp.org iburst" backup=yes state=absent create=false
   notify:
     - restart ntpd
