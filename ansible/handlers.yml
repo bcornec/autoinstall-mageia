@@ -12,6 +12,8 @@
   become: true
   become_user: root
   ansible.builtin.service: name=shorewall state=restarted
+  # Do not restart shorewall too early during first install
+  when: MGAAUTOINS is not defined
 
 - name: restart nslcd
   become: true

@@ -129,7 +129,7 @@ if [ $? -ne 0 ]; then
 	exit -1
 fi
 
-# Runs the conformity check script
-sudo su - $MGAUSER -c $MGALOCAL/bin/mga-check-srv
+# Runs the conformity check script in install mode
+sudo su - $MGAUSER -c "MGAAUTOINS=1 $MGALOCAL/bin/mga-check-srv"
 
 date

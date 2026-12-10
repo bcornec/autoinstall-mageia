@@ -25,6 +25,16 @@ fi
 
 cd $MGAANSIBLEDIR
 
+cmd=(ansible-playbook)
+# Some actions needs to  be done only at installation time 
+# passed from install-system.sh
+# ${MGAAUTOINS+x} equals "x" if the variable is defined (even empty vide), 
+# "" if not
+if [[ -n "${MGAAUTOINS+x}" ]]; then
+    cmd+=(-e "MGAAUTOINS=${MGAAUTOINS}")
+    echo "MGAAUTOINS defined : adding to ansible-playbook call -e MGAAUTOINS=${MGAAUTOINS}" >&2
+fi
+
 #git remote update
 #git rebase 
 # Play the role (MGATYPE) of this system

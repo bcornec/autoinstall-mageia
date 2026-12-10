@@ -17,7 +17,7 @@ MGADNS1: 212.85.158.151
 MGADNS2: 163.172.148.228
 MGADNS3: 1.1.1.1
 # NTP setup
-MGANTP: 
+MGANTP: fr.pool.ntp.org
 # for temporary tests use linux1 - overloaded at install
 MGAADMINPWD: $2a$08$37k9US2q3ST4eLFeR/.ype6SaYD3KgRL5ODOPjH9yStTKVW1zTDm.
 # Name of the user during auto_inst install

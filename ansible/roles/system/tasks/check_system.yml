@@ -370,9 +370,31 @@
     cron_file: mga-check-srv
     state: present
 
-# TODO conf NTP
 # TODO URPMI upd + cron
 # TODO postfix-client
+
+# NTP
+- name: Ensure /etc/ntp directory exists
+  file: 
+    path: /etc/ntp
+    recurse: no
+    state: directory
+    owner: root
+    group: root
+    mode: 0755
+
+- name: Check that ntp is configured
+  template: src={{item.src }} dest={{ item.dest }} owner=root group=root mode=0640 backup=yes
+  with_items:
+    - { src: '{{ MGAANSIBLEDIR }}/templates/etc/ntp.conf.j2', dest: '/etc/ntp.conf' }
+    - { src: '{{ MGAANSIBLEDIR }}/templates/etc/step-tickers.j2', dest: '/etc/ntp/step-tickers' }
+  notify:
+    - restart ntpd
+
+- name: Remove pool if needed
+  lineinfile: path=/etc/ntp.d/use-pool line="pool pool.ntp.org iburst" backup=yes state=absent create=false
+  notify:
+    - restart ntpd
 
 - name: Configure xymon-client to report to monitoring server
   become: true
