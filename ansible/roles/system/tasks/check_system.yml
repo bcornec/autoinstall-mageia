@@ -391,7 +391,6 @@
   template: src={{item.src }} dest={{ item.dest }} owner=root group=root mode=0640 backup=yes
   with_items:
     - { src: '{{ MGAANSIBLEDIR }}/templates/etc/ntp.conf.j2', dest: '/etc/ntp.conf' }
-    - { src: '{{ MGAANSIBLEDIR }}/templates/etc/step-tickers.j2', dest: '/etc/ntp/step-tickers' }
   notify:
     - restart ntpd
 
