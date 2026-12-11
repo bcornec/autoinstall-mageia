@@ -38,6 +38,6 @@ fi
 #git remote update
 #git rebase 
 # Play the role (MGATYPE) of this system
-CMD="ansible-playbook -i inventory --limit $MGAPBKDIR $MGAANSPLAYOPT --vault-password-file=$HOME/.mgavaultfile $MGATYPE.yml"
+CMD="$cmd -i inventory --limit $MGAPBKDIR $MGAANSPLAYOPT --vault-password-file=$HOME/.mgavaultfile $MGATYPE.yml"
 echo "Executing $CMD"
 $CMD
