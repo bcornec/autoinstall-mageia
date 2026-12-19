@@ -167,6 +167,8 @@ nodes:
           mac: 80:30:e0:38:90:42
           ip: 192.168.25.154
       - name: houdini
+        # Disk for deployment
+        hdd: /dev/disk/by-id/scsi-3600xxx
         # for deployment
         dif:
           name: eno1
@@ -251,6 +253,8 @@ nodes:
   - role: repo
     nodenames:
       - name: melies
+        # Disk for deployment
+        hdd: /dev/disk/by-id/scsi-3600xxx
         # for deployment
         dif:
           name: eno1
@@ -288,6 +292,8 @@ nodes:
   - role: web
     nodenames:
       - name: webb
+        # Disk for deployment
+        hdd: /dev/disk/by-id/scsi-3600xxx
         # for deployment
         dif:
           name: eno1
