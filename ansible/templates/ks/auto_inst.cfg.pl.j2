@@ -95,13 +95,43 @@ $o = {
                 'blowfish' => 1
         },
         'partitions' => [
+# By default we have a standard partitioning schema 
+# and we can add specificities below
+		# 500MB /boot spaces
+                 {
+                        'fs_type' => 'ext4',
+                        'mntpoint' => '/boot',
+                        'size' => 1003808,
+                        'hd' => '{{ item.1.hdd }}',
+                 },
+                # 4 GB swap spaces
+                 {
+                        'fs_type' => 'swap',
+                        'size' => 8038086,
+                        'hd' => '{{ item.1.hdd }}',
+                 },
+                # 15 GB /
+                 {
+                        'fs_type' => 'ext4',
+                        'mntpoint' => '/',
+                        'size' => 30165190,
+                        'hd' => '{{ item.1.hdd }}',
+                },
+                # 10 GB mini /home
+                 {
+                        'fs_type' => 'ext4',
+                        'mntpoint' => '/home',
+                        'size' => 20283384,
+                        'hd' => '{{ item.1.hdd }}',
+                        'ratio' => 100,
+                },
 # By default look under MGAANSIBLEDIR/templates
 {% include "ks/part_" + item.0.role + ".pl" %}
         ],
         'partitioning' => {
                         'auto_allocate' => 1,
                         'clearall' => 1,
-                        'clear' => [ 'sda', 'sdb' ],
+                        'clear' => [ '{{ item.1.hdd }}' ],
         },
         'superuser' => {
                 'pw' => '{{ MGAADMINPWD }}',

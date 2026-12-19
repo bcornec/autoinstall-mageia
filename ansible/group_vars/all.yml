@@ -136,6 +136,8 @@ nodes:
   - role: build
     nodenames:
       - name: garcimore
+        # Disk for deployment
+        hdd: /dev/disk/by-id/scsi-3600508b1001cd4e4a111f4843bdcb8fa
         # interface for deployment
         dif:
           name: eno1
@@ -206,6 +208,8 @@ nodes:
   - role: dploy
     nodenames:
       - name: mandrake
+        # Disk for deployment
+        hdd: /dev/disk/by-id/scsi-3600508b1001ce9deff9c8b5a4e1a73ba
         # for deployment
         dif:
           name: eno2
