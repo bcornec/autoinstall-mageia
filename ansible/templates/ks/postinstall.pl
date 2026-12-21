@@ -1,9 +1,17 @@
-exec &> >(tee /root/postautoinstall.log)
+exec >/root/postautoinstall.log 2>&1
+# Stop at first error: a missing file would only show up at first boot otherwise
+# WARNING: this content is included in a perl single-quoted string, never use single quotes here
+set -e
+set -x
 # Setup sudo for {{ MGAADMININS }}
 echo "Defaults:{{ MGAADMININS }} !fqdn" > /etc/sudoers.d/{{ MGAADMININS }}
 echo "Defaults:{{ MGAADMININS }} !requiretty" >> /etc/sudoers.d/{{ MGAADMININS }}
 echo "{{ MGAADMININS }} ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers.d/{{ MGAADMININS }}
+chmod 440 /etc/sudoers.d/{{ MGAADMININS }}
 # Setup passwd for root
+set +x
+mkdir -p /root/drakx
+chmod 700 /root/drakx
 MGAPWD=`head -80 /dev/urandom | tr -dc "a-zA-Z0-9" | fold -w 8 | head -n 1`
 echo "root:$MGAPWD" | chpasswd
 echo "root is $MGAPWD" > /root/drakx/root
@@ -11,29 +19,35 @@ echo "root is $MGAPWD" > /root/drakx/root
 MGAPWD=`head -80 /dev/urandom | tr -dc "a-zA-Z0-9" | fold -w 8 | head -n 1`
 # MGAPWD="linux1"
 echo "{{ MGAADMININS }}:$MGAPWD" | chpasswd
-echo "{{ MGAADMININS }} is $MGAPWD" > /root/drakx/$MGAADMININS
+echo "{{ MGAADMININS }} is $MGAPWD" > /root/drakx/{{ MGAADMININS }}
+chmod 600 /root/drakx/*
+set -x
 
+# Download a file from the deployment server, check it is not empty, set its mode
+MGAKSURL="http://{{ MGADPLOYIP }}/ks"
+fetch() {
+	if wget -q --tries=3 --timeout=20 "$MGAKSURL/$1" -O "$2" && [ -s "$2" ]; then
+		chmod "$3" "$2"
+	else
+		echo "ERROR: unable to fetch $MGAKSURL/$1"
+		rm -f "$2"
+		exit 1
+	fi
+}
+
+mkdir -p {{ MGALOCAL }}/autoinstall {{ MGALOCAL }}/bin
 # Get the systemd conf file for reboot
-wget http://{{ MGADPLOYIP }}/ks/autoinstall-mageia.service -O /etc/systemd/system/autoinstall-mageia.service
-chmod 644 /etc/systemd/system/autoinstall-mageia.service
-# autoinstall-mageia
-mkdir -p {{ MGALOCAL }}/autoinstall
-wget http://{{ MGADPLOYIP }}/ks/autoinstall-mageia -O {{ MGALOCAL }}/autoinstall/autoinstall-mageia
-chmod 755 {{ MGALOCAL }}/autoinstall/autoinstall-mageia
-wget http://{{ MGADPLOYIP }}/ks/{{ item.1.name }}_autoinstall-mageia.sh -O {{ MGALOCAL }}/autoinstall/mageia.sh
-chmod 755 {{ MGALOCAL }}/autoinstall/mageia.sh
+fetch autoinstall-mageia.service /etc/systemd/system/autoinstall-mageia.service 644
+# autoinstall-mageia and helper scripts
+fetch autoinstall-mageia {{ MGALOCAL }}/autoinstall/autoinstall-mageia 755
+fetch install-functions.sh {{ MGALOCAL }}/autoinstall/install-functions.sh 755
+fetch install.repo {{ MGALOCAL }}/autoinstall/install.repo 755
+fetch {{ item.1.name }}_autoinstall-mageia.sh {{ MGALOCAL }}/autoinstall/mageia.sh 755
+fetch mga-check-network {{ MGALOCAL }}/bin/mga-check-network 755
 # Generate mageia.yml
 {{ MGALOCAL }}/autoinstall/mageia.sh
+[ -s {{ MGALOCAL }}/autoinstall/mageia.yml ] || { echo "ERROR: mageia.yml not generated (MAC address not found ?)"; exit -1; }
 chown -R {{ MGAADMININS }}:{{ MGAADMININS }} {{ MGALOCAL }}/autoinstall
 chmod 755 {{ MGALOCAL }}/autoinstall
-# helper scripts
-wget http://{{ MGADPLOYIP }}/ks/install-functions.sh -O {{ MGALOCAL }}/autoinstall/install-functions.sh
-chmod 755 {{ MGALOCAL }}/autoinstall/install-functions.sh
-wget http://{{ MGADPLOYIP }}/ks/install.repo -O {{ MGALOCAL }}/autoinstall/install.repo
-chmod 755 {{ MGALOCAL }}/autoinstall/install.repo
-wget http://{{ MGADPLOYIP }}/ks/{{ item.1.name }}_postinstall.pl -O {{ MGALOCAL }}/autoinstall/postinstall.pl
-chmod 755 {{ MGALOCAL }}/autoinstall/postinstall.pl
-wget http://{{ MGADPLOYIP }}/ks/mga-check-network -O {{ MGALOCAL }}/bin/mga-check-network
-chmod 755 {{ MGALOCAL }}/bin/mga-check-network
 # At first boot finish install - disabled at end of install script
 systemctl enable autoinstall-mageia
