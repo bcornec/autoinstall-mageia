@@ -33,16 +33,19 @@ MGADOMAIN=`ansible-inventory -i $MGAANSIBLEDIR/inventory --host $MGAGROUP --play
 # We need to be able to create files there
 sudo chown $MGAUSER $MGALOCAL/{etc,bin,sbin,share}
 
-# Build the inventory from all.yml
-for r in `ansible-inventory -i $MGAANSIBLEDIR/inventory --host localhost --playbook-dir . | jq '.nodes[] | .role'| sed 's/"//g'`; do
+# Build the inventory from all.yml (read the variables only once)
+MGAINVJSON=`ansible-inventory -i $MGAANSIBLEDIR/inventory --host localhost --playbook-dir .`
+for r in `echo "$MGAINVJSON" | jq -r '.nodes[] | .role'`; do
 	echo "[$r]" >> $MGAANSIBLEDIR/inventory
-	for m in `ansible-inventory -i $MGAANSIBLEDIR/inventory --host localhost --playbook-dir . | jq '.nodes[] | select(.role=="'$r'") | .nodenames[] | .name' | sed 's/"//g'`; do
+	for m in `echo "$MGAINVJSON" | jq -r '.nodes[] | select(.role=="'$r'") | .nodenames[] | .name'`; do
 		if [ _"$m" = _"all" ]; then
-			for m1 in `ansible-inventory -i $MGAANSIBLEDIR/inventory --host localhost --playbook-dir . | jq '.nodes[] | .nodenames[] | .name' | sed 's/"//g' | grep -Ev '^all$'`; do
+			# "all" means every node, but is not a host itself
+			for m1 in `echo "$MGAINVJSON" | jq -r '.nodes[] | .nodenames[] | .name' | grep -Ev '^all$'`; do
 				echo "$m1.$MGADOMAIN" >> $MGAANSIBLEDIR/inventory
 			done
+		else
+			echo "$m.$MGADOMAIN" >> $MGAANSIBLEDIR/inventory
 		fi
-		echo "$m.$MGADOMAIN" >> $MGAANSIBLEDIR/inventory
 	done
 	echo " " >> $MGAANSIBLEDIR/inventory
 done
@@ -123,8 +126,8 @@ ansible-galaxy collection install ansible.posix
 # Automatic Installation script for the system 
 CMD="ansible-playbook -i inventory --limit $MGAPBKDIR $MGAANSPLAYOPT install_$MGATYPE.yml"
 echo "Executing $CMD"
-$CMD
-if [ $? -ne 0 ]; then
+# with set -e, testing $? afterwards would never be reached
+if ! $CMD; then
 	echo "Install had errors exiting before launching check"
 	exit -1
 fi
