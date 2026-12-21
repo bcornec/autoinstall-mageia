@@ -239,7 +239,8 @@ nodes:
     ports:
       - icmp 8
       - tcp 22,80
-      - udp 68,69
+      # dhcpd listens on 67 (68 is the client port), tftp on 69
+      - udp 67,69
     svcs:
       - httpd
       - dhcpd
