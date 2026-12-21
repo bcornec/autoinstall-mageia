@@ -7,7 +7,23 @@
 # You can do this with 'perl -cw auto_inst.cfg.pl' or by executing this file
 # (note the '#!/usr/bin/perl -cw' on the first line).
 #
-# !!!! AT INSTALL THIS IS ON INTERNAL LAN 192.168 !!!!
+my $DISK_ID = '{{ item.1.hdd }}';
+my $disk;
+# 1) through udev link
+if (my $l = readlink("/dev/disk/by-id/$DISK_ID")) {
+    ($disk) = $l =~ m!([^/]+)$!;          # "../../sdb" -> "sdb"
+}
+# 2) through sysfs (scsi-3<naa> <=> wwid "naa.<naa>") if not found
+if (!$disk) {
+    (my $naa = $DISK_ID) =~ s/^scsi-3//;
+    foreach my $b (glob('/sys/block/sd*')) {
+        open(my $fh, '<', "$b/device/wwid") or next;
+        my $w = <$fh>; close $fh;
+        if ($w && $w =~ /\Q$naa\E/i) { ($disk) = $b =~ m!([^/]+)$!; last }
+    }
+}
+$disk or die "auto_inst: Unable to find disk $DISK_ID";
+log::l("auto_inst: $DISK_ID => $disk") if defined &log::l;
 #
 $o = {
         'timezone' => {
@@ -102,27 +118,27 @@ $o = {
                         'fs_type' => 'ext4',
                         'mntpoint' => '/boot',
                         'size' => 1003808,
-                        'hd' => '{{ item.1.hdd }}',
+                        'hd' => $disk,
                  },
                 # 4 GB swap spaces
                  {
                         'fs_type' => 'swap',
                         'size' => 8038086,
-                        'hd' => '{{ item.1.hdd }}',
+                        'hd' => $disk,
                  },
                 # 15 GB /
                  {
                         'fs_type' => 'ext4',
                         'mntpoint' => '/',
                         'size' => 30165190,
-                        'hd' => '{{ item.1.hdd }}',
+                        'hd' => $disk,
                 },
                 # 10 GB mini /home
                  {
                         'fs_type' => 'ext4',
                         'mntpoint' => '/home',
                         'size' => 20283384,
-                        'hd' => '{{ item.1.hdd }}',
+                        'hd' => $disk,
                         'ratio' => 100,
                 },
 # By default look under MGAANSIBLEDIR/templates
@@ -130,8 +146,8 @@ $o = {
         ],
         'partitioning' => {
                         'auto_allocate' => 1,
-                        'clearall' => 1,
-                        'clear' => [ '{{ item.1.hdd }}' ],
+                        'clearall' => 0,
+                        'clear' => [ $disk ],
         },
         'superuser' => {
                 'pw' => '{{ MGAADMINPWD }}',

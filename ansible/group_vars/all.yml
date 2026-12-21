@@ -137,7 +137,7 @@ nodes:
     nodenames:
       - name: garcimore
         # Disk for deployment
-        hdd: /dev/disk/by-id/scsi-3600508b1001cd4e4a111f4843bdcb8fa
+        hdd: scsi-3600508b1001cd4e4a111f4843bdcb8fa
         # interface for deployment
         dif:
           name: eno1
@@ -168,7 +168,7 @@ nodes:
           ip: 192.168.25.154
       - name: houdini
         # Disk for deployment
-        hdd: /dev/disk/by-id/scsi-3600xxx
+        hdd: scsi-3600xxx
         # for deployment
         dif:
           name: eno1
@@ -211,7 +211,7 @@ nodes:
     nodenames:
       - name: mandrake
         # Disk for deployment
-        hdd: /dev/disk/by-id/scsi-3600508b1001ce9deff9c8b5a4e1a73ba
+        hdd: scsi-3600508b1001ce9deff9c8b5a4e1a73ba
         # for deployment
         dif:
           name: eno2
@@ -254,7 +254,7 @@ nodes:
     nodenames:
       - name: melies
         # Disk for deployment
-        hdd: /dev/disk/by-id/scsi-3600xxx
+        hdd: scsi-3600xxx
         # for deployment
         dif:
           name: eno1
@@ -293,7 +293,7 @@ nodes:
     nodenames:
       - name: webb
         # Disk for deployment
-        hdd: /dev/disk/by-id/scsi-3600xxx
+        hdd: scsi-3600xxx
         # for deployment
         dif:
           name: eno1
