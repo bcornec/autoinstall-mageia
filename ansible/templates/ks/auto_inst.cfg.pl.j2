@@ -77,16 +77,16 @@ $o = {
                 'zeroconf' => {},
                 'network' => {
                         'NETWORKING' => 'yes',
-                        'GATEWAY' => '{{ MGAGW }}',
+                        # No GATEWAY here: DHCP on the deployment LAN gives the route (via dploy)
                         'CRDA_DOMAIN' => 'FR',
                         'FORWARD_IPV4' => 'false'
                 },
                 'autodetect' => {},
                 'network::connection::ethernet' => {},
                 'resolv' => {
-                        'DOMAINNAME' => 'nameserver',
+                        'DOMAINNAME' => '{{ MGAIDOMAIN }}',
                         'dnsServer' => '{{ MGADNS1 }}',
-                        'DOMAINNAME2' => 'search',
+                        'DOMAINNAME2' => '{{ MGADOMAIN }}',
                         'dnsServer2' => '{{ MGADNS2 }}',
                 },
                 'wireless' => {},
