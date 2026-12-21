@@ -6,7 +6,9 @@ set -e
 set -u
 set -o pipefail
 
-exec &> >(tee $HOME/autoinstall-mageia.log)
+# Append to keep the logs of previous (failed) attempts
+exec &> >(tee -a $HOME/autoinstall-mageia.log)
+echo "=== autoinstall-mageia starting at `date` ==="
 # Check user is correct
 export LAUNCHUSER=`id -u -n`
 if [ _"$LAUNCHUSER" != _"{{ MGAADMININS }}" ]; then
