@@ -425,8 +425,8 @@
     enabled: true
     name: "{{ item.1 }}"
   loop: "{{ nodes | subelements('svcs', { 'skip_missing': true })}}"
-  when: item.0.role == "system"
-
+  # shorewall is not started during the first install (see below)
+  when: item.0.role == "system" and not (MGAAUTOINS is defined and item.1 == "shorewall")
 
 - name: Stop shorewall service in autoinst phase
   become: true
@@ -436,4 +436,17 @@
     daemon_reload: true
     enabled: true
     name: shorewall
+  when: MGAAUTOINS is defined
+
+- name: Restart network in autoinst phase so it works with bonding
+  become: true
+  become_user: root
+  ansible.builtin.systemd:
+    state: restarted
+    daemon_reload: true
+    enabled: true
+    name: "{{ item }}"
+  with_items:
+    - network-up
+    - network
   when: MGAAUTOINS is defined
