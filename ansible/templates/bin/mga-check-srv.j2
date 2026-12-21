@@ -25,10 +25,12 @@ fi
 
 cd $MGAANSIBLEDIR
 
-cmd=(ansible-playbook)
+# Build the command as an array: "$cmd" alone would only expand to its first element
+read -ra opts <<< "$MGAANSPLAYOPT"
+cmd=(ansible-playbook -i inventory --limit "$MGAPBKDIR" "${opts[@]}" --vault-password-file="$HOME/.mgavaultfile")
 # Some actions needs to  be done only at installation time 
 # passed from install-system.sh
-# ${MGAAUTOINS+x} equals "x" if the variable is defined (even empty vide), 
+# ${MGAAUTOINS+x} equals "x" if the variable is defined (even empty), 
 # "" if not
 if [[ -n "${MGAAUTOINS+x}" ]]; then
     cmd+=(-e "MGAAUTOINS=${MGAAUTOINS}")
@@ -38,6 +40,6 @@ fi
 #git remote update
 #git rebase 
 # Play the role (MGATYPE) of this system
-CMD="$cmd -i inventory --limit $MGAPBKDIR $MGAANSPLAYOPT --vault-password-file=$HOME/.mgavaultfile $MGATYPE.yml"
-echo "Executing $CMD"
-$CMD
+cmd+=("$MGATYPE.yml")
+echo "Executing ${cmd[*]}"
+"${cmd[@]}"
