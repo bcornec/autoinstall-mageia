@@ -7,10 +7,13 @@ Wants=network-online.target
 Type=oneshot
 # Build by auto_inst
 # Patch to allow service to always start after network
-ExecStartPre={{ MGALOCAL }}/bin/mga-check-network github.com
+# HTTPS check as github.com does not always answer ICMP, max 300 tries
+ExecStartPre={{ MGALOCAL }}/bin/mga-check-network https://github.com 300
 ExecStart={{ MGALOCAL }}/autoinstall/autoinstall-mageia
 User={{ MGAADMININS }}
 RemainAfterExit=true
+# Do not wait forever: network check + full install
+TimeoutStartSec=3h
 
 [Install]
 WantedBy=multi-user.target

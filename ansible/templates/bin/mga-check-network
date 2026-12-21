@@ -1,17 +1,37 @@
 #!/bin/bash
 #
-if [ _"$1" == _"" ]; then
-	echo "Syntax: mga-check-network IP|name"
-	exit -1
+# Wait until the network is usable
+# Syntax: mga-check-network IP|name|URL [max_tries]
+#   IP|name : checked with ping (ICMP)
+#   URL     : checked with an HTTP(S) request (for hosts not answering ICMP)
+#   max_tries : number of attempts (about 1 per 2s), 0 or empty = unlimited
+#
+if [ _"${1:-}" == _"" ]; then
+	echo "Syntax: mga-check-network IP|name|URL [max_tries]"
+	exit 1
 fi
-MACHINE=$1
-CMD="ping -q -c1 $MACHINE"
-$CMD 2>&1 >/dev/null
-ret=$?
-while [ $ret != 0 ]; do
-	echo "waiting for network availability..."
+TARGET=$1
+MAX=${2:-0}
+
+check() {
+	case "$TARGET" in
+		http://*|https://*)
+			wget -q --spider --tries=1 --timeout=5 "$TARGET"
+			;;
+		*)
+			ping -q -c1 -W 2 "$TARGET"
+			;;
+	esac
+} >/dev/null 2>&1
+
+n=0
+until check; do
+	n=$((n+1))
+	if [ "$MAX" -gt 0 ] && [ "$n" -ge "$MAX" ]; then
+		echo "network still unavailable after $n tries ($TARGET), giving up"
+		exit 1
+	fi
+	echo "waiting for network availability ($TARGET, try $n)..."
 	sleep 1
-	$CMD 2>&1 >/dev/null
-	ret=$?
 done
 echo "network up online!"
