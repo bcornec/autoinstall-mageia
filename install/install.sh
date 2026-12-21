@@ -125,7 +125,7 @@ if [ _"$SUDOUSR" = _"" ]; then
     exit -1
 fi
 
-HDIR=`grep -E "^$SUDO_USER" /etc/passwd | cut -d: -f6`
+HDIR=`getent passwd "$SUDO_USER" | cut -d: -f6`
 if [ _"$HDIR" = _"" ]; then
     echo "$SUDO_USER has no home directory"
     exit -1
@@ -156,13 +156,12 @@ export MGATMPDIR=/tmp/mga.$$
 
 # Create the MGAUSER user
 if grep -qE "^$MGAUSER:" /etc/passwd; then
-    MGAHDIR=`grep -E "^$MGAUSER" /etc/passwd | cut -d: -f6`
-    if ps auxww | grep -qE "^$MGAUSER:"; then
-       pkill -u $MGAUSER
+    MGAHDIR=`getent passwd "$MGAUSER" | cut -d: -f6`
+    # ps output has no ':' after the user name, use pgrep
+    if pgrep -u "$MGAUSER" >/dev/null; then
+       pkill -u "$MGAUSER" || true
        sleep 1
-       set +e
-       pkill -9 -u $MGAUSER
-       set -e
+       pkill -9 -u "$MGAUSER" || true
     fi
     echo "$MGAUSER home directory: $MGAHDIR"
     if [ -d "$MGAHDIR/.ssh" ]; then
@@ -177,12 +176,12 @@ if grep -qE "^$MGAUSER:" /etc/passwd; then
         chown -R $MGAUSER $MGATMPDIR
     fi
     userdel -f -r $MGAUSER
-    if [ -d $MGAHDIR ] && [ _"$MGAHDIR" != _"/" ]; then
-        echo $MGAHDIR | grep -qE '^/home'
-        if [ $? -eq 0 ]; then
-            rm -rf $MGAHDIR
-        fi
-    fi
+    # Only remove a remaining home dir under /home (a failing grep would stop the script with set -e)
+    case "$MGAHDIR" in
+        /home/?*)
+            rm -rf "$MGAHDIR"
+            ;;
+    esac
 
     # If we do not have to regenerate keys
     if [ $MGAGENKEYS -eq 0 ] && [ -d $MGATMPDIR ]; then
@@ -216,7 +215,7 @@ echo "Installing $MGADISTRIB specificities for $MGATYPE"
 $EXEPATH/install-system-$MGADISTRIB.sh
 
 # In order to be able to access install script we need correct rights on the home dir of the uid launching the script
-export MGAHDIR=`grep -E "^$MGAUSER" /etc/passwd | cut -d: -f6`
+export MGAHDIR=`getent passwd "$MGAUSER" | cut -d: -f6`
 BKPSTAT=`stat --printf '%a' $MGAHDIR`
 echo "Found $MGAUSER home directory $MGAHDIR with rights $BKPSTAT"
 echo "Forcing temporarily open rights to access install scripts"
