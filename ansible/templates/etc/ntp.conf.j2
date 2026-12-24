@@ -18,6 +18,9 @@ fudge   127.127.1.0 stratum 10
 # server clock.via.net
 server {{ MGANTP }}
 
+# No useless IPv6 address
+interface ignore fe80::/10
+
 #tos orphan 6
 
 #

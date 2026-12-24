@@ -224,16 +224,6 @@
     group: "{{ MGAUSER }}"
     mode: 0644
 
-- name: "Check resolver"
-  become: true
-  become_user: root
-  ansible.builtin.template:
-    src: "{{ MGAANSIBLEDIR }}/templates/etc/resolv.conf.j2"
-    dest: "/etc/resolv.conf"
-    owner: "{{ MGAUSER }}"
-    group: "{{ MGAUSER }}"
-    mode: 0644
-
 - name: "Check internal network configuration"
   become: true
   become_user: root
@@ -414,6 +404,25 @@
     mode: "0644"
   notify: 
     - restart xymon-client
+
+- name: Stop leftover dhcpcd from the install-time DHCP interface
+  become: true
+  become_user: root
+  ansible.builtin.command: pkill -x dhcpcd
+  register: kill_dhcpcd
+  failed_when: kill_dhcpcd.rc > 1     # 1 = no process, fine
+  changed_when: kill_dhcpcd.rc == 0
+  when: MGAAUTOINS is defined
+
+- name: "Check resolver"
+  become: true
+  become_user: root
+  ansible.builtin.template:
+    src: "{{ MGAANSIBLEDIR }}/templates/etc/resolv.conf.j2"
+    dest: "/etc/resolv.conf"
+    owner: "{{ MGAUSER }}"
+    group: "{{ MGAUSER }}"
+    mode: 0644
 
 ### SERVICES ###
 - name: Start base services
