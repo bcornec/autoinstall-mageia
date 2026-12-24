@@ -438,7 +438,14 @@
     enabled: true
     name: "{{ item }}"
   with_items:
-    - network-up
     - network
+    - network-up
     - shorewall
+  when: MGAAUTOINS is defined
+
+- name: Wait for internal network (deployment server / local mirror)
+  ansible.builtin.wait_for:
+    host: "{{ MGADPLOYIP }}"
+    port: 80
+    timeout: 300
   when: MGAAUTOINS is defined

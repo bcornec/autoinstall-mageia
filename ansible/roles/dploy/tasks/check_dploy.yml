@@ -72,9 +72,14 @@
     owner: "{{ MGAUSER }}"
     group: "{{ MGAUSER }}"
     mode: "0644"
-  with_fileglob:
-    - "{{ MGATFTPDIR }}/*"
-    - "{{ MGATFTPDIR }}/pxelinux.cfg/*"
+  loop: "{{ query('ansible.builtin.fileglob',
+                  MGATFTPDIR ~ '/*',
+                  MGATFTPDIR ~ '/pxelinux.cfg/*')
+            | reject('search', '~$') | list }}"
+  # Like hereafter but avoiding ansible backup files
+  #with_fileglob:
+    #- "{{ MGATFTPDIR }}/*"
+    #- "{{ MGATFTPDIR }}/pxelinux.cfg/*"
 
 - name: "Modify local files owner for current Mageia version"
   become: true
