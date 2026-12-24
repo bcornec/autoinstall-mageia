@@ -28,9 +28,6 @@
     group: "{{ MGAUSER }}"
     mode: "0644"
 
-- name: Generate shorewall additional rules
-  ansible.builtin.import_tasks: "{{ MGAANSIBLEDIR }}/roles/system/tasks/check-shorewall-rules.yml"
-
 - name: "Create local dploy directories"
   become: true
   become_user: root

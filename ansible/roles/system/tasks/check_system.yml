@@ -328,7 +328,7 @@
     group: "{{ MGAUSER }}"
     mode: 0640
     backup: yes
-  with_fileglob: [ '{{ MGAANSIBLEDIR }}/templates/shorewall/interfaces' ]
+  with_fileglob: [ '{{ MGAANSIBLEDIR }}/templates/shorewall/*' ]
   notify:
     - restart shorewall
 
@@ -425,9 +425,9 @@
     enabled: true
     name: "{{ item.1 }}"
   loop: "{{ nodes | subelements('svcs', { 'skip_missing': true })}}"
-  # shorewall is not started during the first install
+  # shorewall/ntpd are not started during the first install
   # before network conf is updated
-  when: item.0.role == "system" and not (MGAAUTOINS is defined and item.1 == "shorewall")
+  when: item.0.role == "system" and not (MGAAUTOINS is defined and (item.1 == "shorewall" or item.1 == "ntpd"))
 
 - name: Restart network in autoinst phase so it works with bonding
   become: true
@@ -444,8 +444,17 @@
   when: MGAAUTOINS is defined
 
 - name: Wait for internal network (deployment server / local mirror)
+  # During first install we need to wait for network 
+  # to be really active before continuing as moving from enoX to bondY
   ansible.builtin.wait_for:
     host: "{{ MGADPLOYIP }}"
     port: 80
+    timeout: 300
+  when: MGAAUTOINS is defined
+
+- name: Check external network (public gateway + DNS)
+  ansible.builtin.wait_for:
+    host: github.com
+    port: 443
     timeout: 300
   when: MGAAUTOINS is defined
